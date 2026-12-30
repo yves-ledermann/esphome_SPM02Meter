@@ -9,6 +9,10 @@ This is a custom component to support the BITUO Technik SPM02 Energy Meters (the
 [Bituo-Technik.com](https://www.bituo-technik.com/product/spm02-3pn-63a/)
 
 
+Tested with ESPHome 2026.12.3. The component uses the `ModbusClientDevice` API, which replaces the
+`ModbusDevice` class that ESPHome removes in 2027.2.0. Older ESPHome releases without this API need an
+earlier commit of this repository.
+
 ```yaml
 
 external_components:
@@ -26,7 +30,7 @@ uart:
 sensor:
 
 # 101 - 
-  - platform: SPM02_meter
+  - platform: SPM02_Meter
     address: 101
     
     average_voltage:

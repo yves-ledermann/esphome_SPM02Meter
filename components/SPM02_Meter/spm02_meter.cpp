@@ -7,103 +7,60 @@ namespace SPM02_meter {
 
 static const char *const TAG = "SPM02_meter";
 
-static const uint8_t MODBUS_CMD_READ_IN_REGISTERS = 0x04;
-static const uint8_t MODBUS_REGISTER_COUNT = 60;  // 16-bit registers
-static const uint16_t MODBUS_REGISTER_START = 1000;  // Start Address
+namespace helpers = modbus::helpers;
 
-void SPM02Meter::on_modbus_data(const std::vector<uint8_t> &data) {
-  if (data.size() < MODBUS_REGISTER_COUNT * 2) {
-    ESP_LOGW(TAG, "Invalid size for SPM02_meter!");
+// The meter reports power in kW, kvar and kVA
+static const float KILO = 1000.0f;
+
+void SPM02Meter::on_read_input_registers(uint16_t start_address, std::span<const uint16_t> registers,
+                                         modbus::ResponseStatus status) {
+  if (!modbus::succeeded(status))
+    return;  // the hub already logs exception responses
+
+  if (registers.size() < SPM02_REGISTER_COUNT) {
+    ESP_LOGW(TAG, "Meter 0x%02X: got %u registers, expected %u", this->address_,
+             static_cast<unsigned>(registers.size()), SPM02_REGISTER_COUNT);
     return;
   }
 
-  auto meter_get_float = [&](size_t i) -> float {
-    uint32_t temp = encode_uint32(data[i], data[i + 1], data[i + 2], data[i + 3]);
-    float f;
-    memcpy(&f, &temp, sizeof(f));
-    return f;
+  auto publish = [&](uint16_t offset, sensor::Sensor *sensor, float factor = 1.0f) {
+    if (sensor == nullptr)
+      return;
+    auto value = helpers::value_at<helpers::SensorValueType::FP32>(registers, start_address,
+                                                                   SPM02_REGISTER_START + offset);
+    if (value)
+      sensor->publish_state(*value * factor);
   };
 
   for (uint8_t i = 0; i < 3; i++) {
-    auto phase = this->phases_[i];
+    auto &phase = this->phases_[i];
     if (!phase.setup)
       continue;
-
-    float voltage = meter_get_float(SPM02_PHASE_1_VOLTAGE * 2 + (i * 4));
-    float current = meter_get_float(SPM02_PHASE_1_CURRENT * 2 + (i * 4));
-    float active_power = meter_get_float(SPM02_PHASE_1_ACTIVE_POWER * 2 + (i * 4))*1000;
-    float reactive_power = meter_get_float(SPM02_PHASE_1_REACTIVE_POWER * 2 + (i * 4))*1000;
-    float apparent_power = meter_get_float(SPM02_PHASE_1_APPARENT_POWER * 2 + (i * 4))*1000;
-    float power_factor = meter_get_float(SPM02_PHASE_1_POWER_FACTOR * 2 + (i * 4));
-
-    ESP_LOGD(
-        TAG,
-        "SDMMeter Phase %c: V=%.3f V, I=%.3f A, Active P=%.3f W, Apparent P=%.3f VA, Reactive P=%.3f var, PF=%.3f ",
-        i + 'A', voltage, current, active_power, apparent_power, reactive_power, power_factor);
-
-    if (phase.voltage_sensor_ != nullptr)
-      phase.voltage_sensor_->publish_state(voltage);
-    if (phase.current_sensor_ != nullptr)
-      phase.current_sensor_->publish_state(current);
-    if (phase.active_power_sensor_ != nullptr)
-      phase.active_power_sensor_->publish_state(active_power);
-    if (phase.apparent_power_sensor_ != nullptr)
-      phase.apparent_power_sensor_->publish_state(apparent_power);
-    if (phase.reactive_power_sensor_ != nullptr)
-      phase.reactive_power_sensor_->publish_state(reactive_power);
-    if (phase.power_factor_sensor_ != nullptr)
-      phase.power_factor_sensor_->publish_state(power_factor);
+    const uint16_t shift = i * 2;
+    publish(SPM02_PHASE_1_VOLTAGE + shift, phase.voltage_sensor_);
+    publish(SPM02_PHASE_1_CURRENT + shift, phase.current_sensor_);
+    publish(SPM02_PHASE_1_ACTIVE_POWER + shift, phase.active_power_sensor_, KILO);
+    publish(SPM02_PHASE_1_APPARENT_POWER + shift, phase.apparent_power_sensor_, KILO);
+    publish(SPM02_PHASE_1_REACTIVE_POWER + shift, phase.reactive_power_sensor_, KILO);
+    publish(SPM02_PHASE_1_POWER_FACTOR + shift, phase.power_factor_sensor_);
   }
 
-  float average_voltage = meter_get_float(SPM02_AVERAGE_L_TO_N_VOLTS * 2);
-  float average_current = meter_get_float(SPM02_AVERAGE_LINE_CURRENT * 2);
-  float unbalance_current = meter_get_float(SPM02_UNBALANCE_LINE_CURRENT * 2);
-  float total_current = meter_get_float(SPM02_TOTAL_LINE_CURRENT * 2);
-  float total_power = meter_get_float(SPM02_TOTAL_ACTIVE_POWER * 2)*1000.0;
-  float total_reactive_power = meter_get_float(SPM02_TOTAL_REACTIVE_POWER * 2)*1000.0;
-  float total_apparent_power = meter_get_float(SPM02_TOTAL_APPARENT_POWER * 2)*1000.0;
-  float total_power_factor = meter_get_float(SPM02_TOTAL_POWER_FACTOR * 2);
-  float frequency = meter_get_float(SPM02_FREQUENCY * 2);
-
-  // ESP_LOGD(TAG, "SPM02Meter: F=%.3f Hz, T-Rp=%.3f Wh, T-Ap=%.3f Wh, T.P=%.3f W",
-  //          frequency, import_active_energy, export_active_energy,
-  //          total_power);
-
-  float import_active_energy = meter_get_float(SPM02_IMPORT_ACTIVE_ENERGY * 2);
-  float export_active_energy = meter_get_float(SPM02_EXPORT_ACTIVE_ENERGY * 2);
-  float total_active_energy = meter_get_float(SPM02_TOTAL_ACTIVE_ENERGY * 2);
-
-  ESP_LOGD(TAG, "SPM02Meter: Im.A.E=%.3f kWh, Ex.A.E=%.3f kWh, T.A.E=%.3f kWh",
-           import_active_energy, export_active_energy, total_active_energy);
-
-
-  if (this->average_voltage_sensor_ != nullptr)
-    this->average_voltage_sensor_->publish_state(average_voltage);
-  if (this->average_current_sensor_ != nullptr)
-    this->average_current_sensor_->publish_state(average_current);
-  if (this->unbalance_current_sensor_ != nullptr)
-    this->unbalance_current_sensor_->publish_state(unbalance_current);
-  if (this->total_current_sensor_ != nullptr)
-    this->total_current_sensor_->publish_state(total_current);
-  if (this->total_power_sensor_ != nullptr)
-    this->total_power_sensor_->publish_state(total_power);
-  if (this->total_reactive_power_sensor_ != nullptr)
-    this->total_reactive_power_sensor_->publish_state(total_reactive_power);
-  if (this->total_apparent_power_sensor_ != nullptr)
-    this->total_apparent_power_sensor_->publish_state(total_apparent_power);
-  if (this->total_power_factor_sensor_ != nullptr)
-    this->total_power_factor_sensor_->publish_state(total_power_factor);
-  if (this->frequency_sensor_ != nullptr)
-    this->frequency_sensor_->publish_state(frequency);
-  if (this->import_active_energy_sensor_ != nullptr)
-    this->import_active_energy_sensor_->publish_state(import_active_energy);
-  if (this->export_active_energy_sensor_ != nullptr)
-    this->export_active_energy_sensor_->publish_state(export_active_energy);
-  if (this->total_active_energy_sensor_ != nullptr)
-    this->total_active_energy_sensor_->publish_state(total_active_energy);
+  publish(SPM02_AVERAGE_L_TO_N_VOLTS, this->average_voltage_sensor_);
+  publish(SPM02_AVERAGE_LINE_CURRENT, this->average_current_sensor_);
+  publish(SPM02_UNBALANCE_LINE_CURRENT, this->unbalance_current_sensor_);
+  publish(SPM02_TOTAL_LINE_CURRENT, this->total_current_sensor_);
+  publish(SPM02_TOTAL_ACTIVE_POWER, this->total_power_sensor_, KILO);
+  publish(SPM02_TOTAL_REACTIVE_POWER, this->total_reactive_power_sensor_, KILO);
+  publish(SPM02_TOTAL_APPARENT_POWER, this->total_apparent_power_sensor_, KILO);
+  publish(SPM02_TOTAL_POWER_FACTOR, this->total_power_factor_sensor_);
+  publish(SPM02_FREQUENCY, this->frequency_sensor_);
+  publish(SPM02_IMPORT_ACTIVE_ENERGY, this->import_active_energy_sensor_);
+  publish(SPM02_EXPORT_ACTIVE_ENERGY, this->export_active_energy_sensor_);
+  publish(SPM02_TOTAL_ACTIVE_ENERGY, this->total_active_energy_sensor_);
 }
 
-void SPM02Meter::update() { this->send(MODBUS_CMD_READ_IN_REGISTERS, MODBUS_REGISTER_START, MODBUS_REGISTER_COUNT); }
+void SPM02Meter::update() { this->read_input_registers(SPM02_REGISTER_START, SPM02_REGISTER_COUNT); }
+
 void SPM02Meter::dump_config() {
   ESP_LOGCONFIG(TAG, "SPM02 Meter:");
   ESP_LOGCONFIG(TAG, "  Address: 0x%02X", this->address_);

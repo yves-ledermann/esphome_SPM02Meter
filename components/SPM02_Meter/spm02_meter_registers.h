@@ -3,9 +3,11 @@
 namespace esphome {
 namespace SPM02_meter {
 
-/* PHASE STATUS REGISTERS 
-    Offset 1000 !!!! because start Address of Query is 1000
-*/
+// First input register of the measurement block and its length in 16-bit registers (30 float values).
+static const uint16_t SPM02_REGISTER_START = 1000;
+static const uint16_t SPM02_REGISTER_COUNT = 60;
+
+// Register offsets relative to SPM02_REGISTER_START
 
 static const uint16_t SPM02_PHASE_1_VOLTAGE = 0x0000;
 static const uint16_t SPM02_PHASE_2_VOLTAGE = 0x0002;

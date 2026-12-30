@@ -8,9 +8,7 @@ from esphome.const import (
     CONF_CURRENT,
     CONF_EXPORT_ACTIVE_ENERGY,
     CONF_TOTAL_POWER,
-    CONF_ENERGY,
     CONF_FREQUENCY,
-    CONF_ID,
     CONF_IMPORT_ACTIVE_ENERGY,
     CONF_POWER_FACTOR,
     CONF_REACTIVE_POWER,
@@ -21,12 +19,10 @@ from esphome.const import (
     DEVICE_CLASS_POWER_FACTOR,
     DEVICE_CLASS_VOLTAGE,
     ICON_CURRENT_AC,
-    ICON_FLASH,
     STATE_CLASS_MEASUREMENT,
     STATE_CLASS_TOTAL_INCREASING,
     UNIT_AMPERE,
     UNIT_HERTZ,
-    UNIT_KILOVOLT_AMPS_REACTIVE_HOURS,
     UNIT_KILOWATT_HOURS,
     UNIT_VOLT,
     UNIT_VOLT_AMPS,
@@ -48,7 +44,7 @@ CONF_TOTAL_POWER_FACTOR = "total_power_factor"
 CONF_TOTAL_ACTIVE_ENERGY = "total_active_energy"
 
 spm02_meter_ns = cg.esphome_ns.namespace("SPM02_meter")
-SPM02Meter = spm02_meter_ns.class_("SPM02Meter", cg.PollingComponent, modbus.ModbusDevice)
+SPM02Meter = spm02_meter_ns.class_("SPM02Meter", cg.PollingComponent, modbus.ModbusClientDevice)
 
 PHASE_SENSORS = {
     CONF_VOLTAGE: sensor.sensor_schema(
@@ -110,12 +106,6 @@ SENSORS = {
         device_class=DEVICE_CLASS_CURRENT,
         state_class=STATE_CLASS_MEASUREMENT,
     ),
-    CONF_TOTAL_ACTIVE_ENERGY: sensor.sensor_schema(
-        unit_of_measurement=UNIT_KILOWATT_HOURS,
-        accuracy_decimals=2,
-        device_class=DEVICE_CLASS_ENERGY,
-        state_class=STATE_CLASS_TOTAL_INCREASING,
-    ),
     CONF_TOTAL_APPARENT_POWER: sensor.sensor_schema(
         unit_of_measurement=UNIT_VOLT_AMPS,
         accuracy_decimals=2,
@@ -175,7 +165,6 @@ CONFIG_SCHEMA = (
             cv.Optional(CONF_PHASE_A): PHASE_SCHEMA,
             cv.Optional(CONF_PHASE_B): PHASE_SCHEMA,
             cv.Optional(CONF_PHASE_C): PHASE_SCHEMA,
-            
         }
     )
     .extend(
@@ -186,10 +175,16 @@ CONFIG_SCHEMA = (
 )
 
 
+def _final_validate(config):
+    modbus.final_validate_modbus_device("SPM02_Meter", role="client")(config)
+    return config
+
+
+FINAL_VALIDATE_SCHEMA = _final_validate
+
+
 async def to_code(config):
-    var = cg.new_Pvariable(config[CONF_ID])
-    await cg.register_component(var, config)
-    await modbus.register_modbus_device(var, config)
+    var = await modbus.new_modbus_client_component(config)
 
     for name in SENSORS:
         if name in config:

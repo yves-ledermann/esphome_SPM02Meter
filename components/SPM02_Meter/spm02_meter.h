@@ -4,12 +4,12 @@
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/components/modbus/modbus.h"
 
-#include <vector>
+#include <span>
 
 namespace esphome {
 namespace SPM02_meter {
 
-class SPM02Meter : public PollingComponent, public modbus::ModbusDevice {
+class SPM02Meter : public PollingComponent, public modbus::ModbusClientDevice {
  public:
   void set_voltage_sensor(uint8_t phase, sensor::Sensor *voltage_sensor) {
     this->phases_[phase].setup = true;
@@ -51,7 +51,7 @@ class SPM02Meter : public PollingComponent, public modbus::ModbusDevice {
     this->total_reactive_power_sensor_ = total_reactive_power_sensor; }
   void set_total_power_factor_sensor(sensor::Sensor *total_power_factor_sensor) { 
     this->total_power_factor_sensor_ = total_power_factor_sensor; }
-      void set_frequency_sensor(sensor::Sensor *frequency_sensor) { this->frequency_sensor_ = frequency_sensor; }
+  void set_frequency_sensor(sensor::Sensor *frequency_sensor) { this->frequency_sensor_ = frequency_sensor; }
   void set_import_active_energy_sensor(sensor::Sensor *import_active_energy_sensor) {
     this->import_active_energy_sensor_ = import_active_energy_sensor;
   }
@@ -64,7 +64,8 @@ class SPM02Meter : public PollingComponent, public modbus::ModbusDevice {
 
   void update() override;
 
-  void on_modbus_data(const std::vector<uint8_t> &data) override;
+  void on_read_input_registers(uint16_t start_address, std::span<const uint16_t> registers,
+                               modbus::ResponseStatus status) override;
 
   void dump_config() override;
 

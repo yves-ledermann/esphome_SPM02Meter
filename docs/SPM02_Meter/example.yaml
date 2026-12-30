@@ -15,11 +15,11 @@ logger:
 # Enable Home Assistant API
 api:
   encryption:
-    key: "Y01/8X76ROXt/9SddulCrYVQlg6fsDOpmCN3AP3ZKOQ="
+    key: !secret powermeter_api_key
 
 ota:
   - platform: esphome
-    password: "f417e766c862bf10e2cd785716309eca"
+    password: !secret powermeter_ota_password
 
 captive_portal:
 
@@ -31,7 +31,7 @@ wifi:
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   ap:
     ssid: "powermeter Fallback Hotspot"
-    password: "SlRh4a6Vy538"
+    password: !secret powermeter_ap_password
 
 # This component and the Wi-Fi component may not be used simultaneously, even if both are physically available.
 # ethernet:
