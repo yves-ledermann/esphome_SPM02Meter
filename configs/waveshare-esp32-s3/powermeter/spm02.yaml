@@ -1,0 +1,14 @@
+# Ein SPM02-Zaehler als eigenes Geraet "powermeter <nr>" (10 s Intervall).
+# nr = Nummer im Geraetenamen, addr = Modbus-Adresse
+esphome:
+  devices:
+    - id: pm${nr}
+      name: "powermeter ${nr}"
+      relation: via
+
+sensor:
+  - platform: SPM02_Meter
+    modbus_id: bus_rs485
+    address: ${addr}
+    device_id: pm${nr}
+    all_sensors: true

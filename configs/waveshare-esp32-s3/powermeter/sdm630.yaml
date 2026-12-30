@@ -1,0 +1,946 @@
+# Hauptzaehler Eastron SDM630-Modbus (Registerbelegung gemaess ESPHome sdm_meter).
+# Eigenes Untergeraet "powermeter0": die Namen ergeben wieder sensor.powermeter0_*
+esphome:
+  devices:
+    - id: dev_powermeter0
+      name: powermeter0
+      relation: via
+
+modbus_controller:
+  # Momentanwerte in einer Abfrage (Register 0-71)
+  - id: sdm_fast
+    modbus_id: bus_rs485
+    address: ${sdm_address}
+    update_interval: ${sdm_fast_interval}
+    max_cmd_retries: 1
+  # Energie, Mittel- und Maximalwerte
+  - id: sdm_slow
+    modbus_id: bus_rs485
+    address: ${sdm_address}
+    update_interval: 30s
+    max_cmd_retries: 1
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 1 line to neutral volts"
+    address: 0
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 2 line to neutral volts"
+    address: 2
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 3 line to neutral volts"
+    address: 4
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 1 current"
+    address: 6
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 2 current"
+    address: 8
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 3 current"
+    address: 10
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 1 power"
+    address: 12
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 2 power"
+    address: 14
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 3 power"
+    address: 16
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 1 Volt amps"
+    address: 18
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "VA"
+    device_class: apparent_power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 2 Volt amps"
+    address: 20
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "VA"
+    device_class: apparent_power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 3 Volt amps"
+    address: 22
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "VA"
+    device_class: apparent_power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 1 volt amps reactive"
+    address: 24
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "var"
+    device_class: reactive_power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 2 volt amps reactive"
+    address: 26
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "var"
+    device_class: reactive_power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 3 volt amps reactive"
+    address: 28
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "var"
+    device_class: reactive_power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 1 power factor"
+    address: 30
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 2 power factor"
+    address: 32
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 3 power factor"
+    address: 34
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 1 phase angle"
+    address: 36
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "Degree"
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 2 phase angle"
+    address: 38
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "Degree"
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Phase 3 phase angle"
+    address: 40
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "Degree"
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Average line to neutral volts"
+    address: 42
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Average line current"
+    address: 46
+    register_type: read
+    value_type: FP32
+    reuse_previous_range: true
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Sum of line currents"
+    address: 48
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Total system power"
+    address: 52
+    register_type: read
+    value_type: FP32
+    reuse_previous_range: true
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Total system volt amps"
+    address: 56
+    register_type: read
+    value_type: FP32
+    reuse_previous_range: true
+    unit_of_measurement: "VA"
+    device_class: apparent_power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Total system VAr"
+    address: 60
+    register_type: read
+    value_type: FP32
+    reuse_previous_range: true
+    unit_of_measurement: "var"
+    device_class: reactive_power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Total system power factor"
+    address: 62
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Total system phase angle"
+    address: 66
+    register_type: read
+    value_type: FP32
+    reuse_previous_range: true
+    unit_of_measurement: "Degree"
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_fast
+    device_id: dev_powermeter0
+    name: "Frequency of supply voltages"
+    address: 70
+    register_type: read
+    value_type: FP32
+    reuse_previous_range: true
+    unit_of_measurement: "Hz"
+    device_class: frequency
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Total Import kWh"
+    address: 72
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Total Export kWh"
+    address: 74
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Import VArh since last reset"
+    address: 76
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Export VArh since last reset"
+    address: 78
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "VAh since last reset"
+    address: 80
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kVAh"
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Ah since last reset"
+    address: 82
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "Ah"
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Total system power demand"
+    address: 84
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Maximum total system power demand"
+    address: 86
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Total system VA demand"
+    address: 100
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "VA"
+    device_class: apparent_power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Maximum total system VA demand"
+    address: 102
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "VA"
+    device_class: apparent_power
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Neutral current demand"
+    address: 104
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Maximum neutral current demand"
+    address: 106
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Line 1 to Line 2 volts"
+    address: 200
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Line 2 to Line 3 volts"
+    address: 202
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Line 3 to Line 1 volts"
+    address: 204
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Average line to line volts"
+    address: 206
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Neutral current"
+    address: 224
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Phase 1 L-N volts THD"
+    address: 234
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Phase 2 L-N volts THD"
+    address: 236
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Phase 3 L-N volts THD"
+    address: 238
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Phase 1 Current THD"
+    address: 240
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Phase 2 Current THD"
+    address: 242
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Phase 3 Current THD"
+    address: 244
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Average line to neutral volts THD"
+    address: 248
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Average line current THD"
+    address: 250
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Phase 1 current demand"
+    address: 258
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Phase 2 current demand"
+    address: 260
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Phase 3 current demand"
+    address: 262
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Maximum phase 1 current demand"
+    address: 264
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Maximum phase 2 current demand"
+    address: 266
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Maximum phase 3 current demand"
+    address: 268
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Line 1 to line 2 volts THD"
+    address: 334
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Line 2 to line 3 volts THD"
+    address: 336
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Line 3 to line 1 volts THD"
+    address: 338
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Average line to line volts THD"
+    address: 340
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Total kWh"
+    address: 342
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "Total kVArh"
+    address: 344
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: total
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L1 import kWh"
+    address: 346
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L2 import kWh"
+    address: 348
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L3 import kWh"
+    address: 350
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L1 export kWh"
+    address: 352
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L2 export kWh"
+    address: 354
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L3 export kWh"
+    address: 356
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L1 total kWh"
+    address: 358
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L2 total kWh"
+    address: 360
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L3 total kWh"
+    address: 362
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L1 import kVArh"
+    address: 364
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L2 import kVArh"
+    address: 366
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L3 import kVArh"
+    address: 368
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L1 export kVArh"
+    address: 370
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L2 export kVArh"
+    address: 372
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L3 export kVArh"
+    address: 374
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: total_increasing
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L1 total kVArh"
+    address: 376
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: total
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L2 total kVArh"
+    address: 378
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: total
+    accuracy_decimals: 2
+  - platform: modbus_controller
+    modbus_controller_id: sdm_slow
+    device_id: dev_powermeter0
+    name: "L3 total kVArh"
+    address: 380
+    register_type: read
+    value_type: FP32
+    unit_of_measurement: "kvarh"
+    state_class: total
+    accuracy_decimals: 2
