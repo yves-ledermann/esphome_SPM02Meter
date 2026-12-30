@@ -2,8 +2,7 @@
 # RS485: TX GPIO17, RX GPIO18, Richtung GPIO21
 
 substitutions:
-  # Fuer den ersten Test "powermeter-neu", beim Umschalten "powermeter"
-  device_name: powermeter-neu
+  device_name: powermeter
   sdm_address: "1"          # Modbus-Adresse des Hauptzaehlers (38400 Baud, 8N1)
   sdm_fast_interval: 2s     # Leistung, Strom, Spannung
 
@@ -44,7 +43,7 @@ external_components:
   - source:
       type: git
       url: https://git.ltechnet.ch/Yves/esphome_SPM02Meter
-      ref: waveshare-esp32-s3   # nach dem Zusammenfuehren: main
+      ref: main
     components: [ SPM02_Meter ]
     refresh: 1d
 
@@ -69,7 +68,7 @@ modbus:
 packages:
   zaehler:
     url: https://git.ltechnet.ch/Yves/esphome_SPM02Meter
-    ref: waveshare-esp32-s3   # nach dem Zusammenfuehren: main
+    ref: main
     refresh: 1d
     path: configs/waveshare-esp32-s3/powermeter
     files:
@@ -83,5 +82,4 @@ packages:
       - { path: spm02.yaml, vars: { nr: "124", addr: "124" } }  # PV
       - { path: spm02.yaml, vars: { nr: "125", addr: "126" } }  # WP Ausseneinheit, Adresse 126 wie bisher
       - { path: spm02.yaml, vars: { nr: "131", addr: "131" } }  # Diverse FI/LS 16A (Garage / Waschküche / Steckdosen-Keller)
-      # Hauptzaehler: erst in Schritt 2 aktivieren (Kommentarzeichen entfernen)
-      # - sdm630.yaml
+      - sdm630.yaml   # Hauptzaehler SDM630
