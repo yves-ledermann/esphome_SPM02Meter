@@ -40,6 +40,7 @@ CODEOWNERS = ["@yves-ledermann"]
 
 CONF_ALL_SENSORS = "all_sensors"
 CONF_AVERAGE_VOLTAGE = "average_voltage"
+CONF_ENERGY_UPDATE_INTERVAL = "energy_update_interval"
 CONF_AVERAGE_CURRENT = "average_current"
 CONF_UNBALANCE_CURRENT = "unbalance_current"
 CONF_TOTAL_CURRENT = "total_current"
@@ -247,6 +248,7 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_ALL_SENSORS, default=False): cv.boolean,
             cv.Optional(CONF_NAME): cv.string_strict,
             cv.Optional(CONF_DEVICE_ID): cv.sub_device_id,
+            cv.Optional(CONF_ENERGY_UPDATE_INTERVAL): cv.positive_time_period_milliseconds,
             cv.Optional(CONF_PHASE_A): PHASE_SCHEMA,
             cv.Optional(CONF_PHASE_B): PHASE_SCHEMA,
             cv.Optional(CONF_PHASE_C): PHASE_SCHEMA,
@@ -270,6 +272,9 @@ FINAL_VALIDATE_SCHEMA = _final_validate
 
 async def to_code(config):
     var = await modbus.new_modbus_client_component(config)
+
+    if CONF_ENERGY_UPDATE_INTERVAL in config:
+        cg.add(var.set_energy_update_interval(config[CONF_ENERGY_UPDATE_INTERVAL]))
 
     for name in SENSORS:
         if name in config:

@@ -13,7 +13,18 @@ namespace helpers = modbus::helpers;
 // The meter reports power in kW, kvar and kVA
 static const float KILO = 1000.0f;
 
-void SPM02Meter::update_energy_(SPM02Phase &phase, float power) {
+bool SPM02Meter::energy_due_() {
+  const uint32_t now = millis();
+  // Half a polling interval of tolerance, so that jitter does not skip a reading
+  if (this->energy_published_ &&
+      now - this->last_energy_publish_ + this->get_update_interval() / 2 < this->energy_update_interval_)
+    return false;
+  this->energy_published_ = true;
+  this->last_energy_publish_ = now;
+  return true;
+}
+
+void SPM02Meter::update_energy_(SPM02Phase &phase, float power, bool publish) {
   if (phase.energy_sensor_ == nullptr || std::isnan(power))
     return;
   const uint32_t now = millis();
@@ -22,7 +33,8 @@ void SPM02Meter::update_energy_(SPM02Phase &phase, float power) {
     phase.energy += (phase.last_power + power) / 2.0 * (now - phase.last_update) / 3600000.0;
   phase.last_power = power;
   phase.last_update = now;
-  phase.energy_sensor_->publish_state(phase.energy);
+  if (publish)
+    phase.energy_sensor_->publish_state(phase.energy);
 }
 
 void SPM02Meter::on_read_input_registers(uint16_t start_address, std::span<const uint16_t> registers,
@@ -45,6 +57,8 @@ void SPM02Meter::on_read_input_registers(uint16_t start_address, std::span<const
       sensor->publish_state(*value * factor);
   };
 
+  const bool publish_energy = this->energy_due_();
+
   for (uint8_t i = 0; i < 3; i++) {
     auto &phase = this->phases_[i];
     if (!phase.setup)
@@ -58,7 +72,7 @@ void SPM02Meter::on_read_input_registers(uint16_t start_address, std::span<const
     publish(SPM02_PHASE_1_POWER_FACTOR + shift, phase.power_factor_sensor_);
     if (auto power = helpers::value_at<helpers::SensorValueType::FP32>(
             registers, start_address, SPM02_REGISTER_START + SPM02_PHASE_1_ACTIVE_POWER + shift))
-      this->update_energy_(phase, *power);
+      this->update_energy_(phase, *power, publish_energy);
   }
 
   publish(SPM02_AVERAGE_L_TO_N_VOLTS, this->average_voltage_sensor_);
@@ -70,9 +84,11 @@ void SPM02Meter::on_read_input_registers(uint16_t start_address, std::span<const
   publish(SPM02_TOTAL_APPARENT_POWER, this->total_apparent_power_sensor_, KILO);
   publish(SPM02_TOTAL_POWER_FACTOR, this->total_power_factor_sensor_);
   publish(SPM02_FREQUENCY, this->frequency_sensor_);
-  publish(SPM02_IMPORT_ACTIVE_ENERGY, this->import_active_energy_sensor_);
-  publish(SPM02_EXPORT_ACTIVE_ENERGY, this->export_active_energy_sensor_);
-  publish(SPM02_TOTAL_ACTIVE_ENERGY, this->total_active_energy_sensor_);
+  if (publish_energy) {
+    publish(SPM02_IMPORT_ACTIVE_ENERGY, this->import_active_energy_sensor_);
+    publish(SPM02_EXPORT_ACTIVE_ENERGY, this->export_active_energy_sensor_);
+    publish(SPM02_TOTAL_ACTIVE_ENERGY, this->total_active_energy_sensor_);
+  }
 }
 
 void SPM02Meter::update() { this->read_input_registers(SPM02_REGISTER_START, SPM02_REGISTER_COUNT); }

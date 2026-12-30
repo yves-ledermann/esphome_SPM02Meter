@@ -40,6 +40,7 @@ sensor:
 | `device_id` | none | Sub-device for all sensors of this meter |
 | `name` | none | Prefix for the created names, e.g. `"101"` gives `101 Total Power` and `101-A Power`. Needs `all_sensors`. Use it when there is no `device_id`. |
 | `update_interval` | `10s` | Polling interval |
+| `energy_update_interval` | every reading | Send the energy sensors at most this often. The meter is still read with `update_interval`. |
 
 Any sensor can still be listed to change it. The rest is created as usual:
 

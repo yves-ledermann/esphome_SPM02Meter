@@ -68,6 +68,8 @@ class SPM02Meter : public PollingComponent, public modbus::ModbusClientDevice {
     this->total_active_energy_sensor_ = total_active_energy_sensor;
   }
 
+  void set_energy_update_interval(uint32_t interval) { this->energy_update_interval_ = interval; }
+
   void update() override;
 
   void on_read_input_registers(uint16_t start_address, std::span<const uint16_t> registers,
@@ -77,7 +79,12 @@ class SPM02Meter : public PollingComponent, public modbus::ModbusClientDevice {
 
  protected:
   struct SPM02Phase;
-  void update_energy_(SPM02Phase &phase, float power);
+  void update_energy_(SPM02Phase &phase, float power, bool publish);
+  bool energy_due_();
+
+  uint32_t energy_update_interval_{0};  // ms, 0 = with every reading
+  uint32_t last_energy_publish_{0};
+  bool energy_published_{false};
 
   struct SPM02Phase {
     bool setup{false};

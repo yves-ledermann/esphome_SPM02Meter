@@ -1,4 +1,4 @@
-# Ein SPM02-Zaehler als eigenes Geraet "powermeter <nr>" (10 s Intervall).
+# Ein SPM02-Zaehler als eigenes Geraet "powermeter <nr>" (alle 5 s gelesen, Zaehlerstaende alle 10 s gesendet).
 # nr = Nummer im Geraetenamen, addr = Modbus-Adresse
 esphome:
   devices:
@@ -12,3 +12,5 @@ sensor:
     address: ${addr}
     device_id: pm${nr}
     all_sensors: true
+    update_interval: 5s
+    energy_update_interval: 10s
