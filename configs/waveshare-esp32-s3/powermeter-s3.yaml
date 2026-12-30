@@ -4,7 +4,7 @@
 substitutions:
   # Fuer den ersten Test "powermeter-neu", beim Umschalten "powermeter"
   device_name: powermeter-neu
-  sdm_address: "1"          # Modbus-Adresse des Hauptzaehlers, am Zaehler pruefen
+  sdm_address: "1"          # Modbus-Adresse des Hauptzaehlers (38400 Baud, 8N1)
   sdm_fast_interval: 2s     # Leistung, Strom, Spannung
 
 esphome:
