@@ -7,5 +7,4 @@ Liest zehn SPM02 und den Hauptzähler (Eastron SDM630-Modbus) an einem RS485-Bus
 - `powermeter/spm02.yaml`: Vorlage für einen SPM02
 - `powermeter/sdm630.yaml`: Hauptzähler, in der Hauptdatei zuerst auskommentiert
 
-In `secrets.yaml` nötig: `wifi_ssid`, `wifi_password`, `powermeter_api_key`, `powermeter_ota_password`,
-`powermeter_ap_password`.
+In `secrets.yaml` nötig: `wifi_ssid`, `wifi_password`, `powermeter_api_key`, `powermeter_ap_password`.

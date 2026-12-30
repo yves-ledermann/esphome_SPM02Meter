@@ -26,7 +26,7 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret powermeter_ota_password
+    encryption:   # nutzt den API-Schluessel, kein eigenes Passwort noetig
 
 wifi:
   ssid: !secret wifi_ssid
@@ -82,6 +82,6 @@ packages:
       - { path: spm02.yaml, vars: { nr: "122", addr: "122" } }  # Sauna
       - { path: spm02.yaml, vars: { nr: "124", addr: "124" } }  # PV
       - { path: spm02.yaml, vars: { nr: "125", addr: "126" } }  # WP Ausseneinheit, Adresse 126 wie bisher
-      - { path: spm02.yaml, vars: { nr: "131", addr: "131" } }  # Diverse FI/LS 16A
+      - { path: spm02.yaml, vars: { nr: "131", addr: "131" } }  # Diverse FI/LS 16A (Garage / Waschküche / Steckdosen-Keller)
       # Hauptzaehler: erst in Schritt 2 aktivieren (Kommentarzeichen entfernen)
       # - sdm630.yaml
