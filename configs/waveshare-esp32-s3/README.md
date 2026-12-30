@@ -2,7 +2,8 @@
 
 Liest zehn SPM02 und den Hauptzähler (Eastron SDM630-Modbus) an einem RS485-Bus mit 38400 Baud, 8N1.
 
-- `powermeter-s3.yaml`: Hauptdatei, gehört mit dem Ordner `powermeter` nach `/config/esphome/`
+- `powermeter-s3.yaml`: einzige Datei, die in ESPHome liegen muss (dort `powermeter-neu.yaml`).
+  Sie lädt die folgenden Vorlagen direkt aus diesem Repo.
 - `powermeter/spm02.yaml`: Vorlage für einen SPM02
 - `powermeter/sdm630.yaml`: Hauptzähler, in der Hauptdatei zuerst auskommentiert
 
