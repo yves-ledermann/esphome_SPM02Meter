@@ -4,6 +4,7 @@
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/components/modbus/modbus.h"
 
+#include <cmath>
 #include <span>
 
 namespace esphome {
@@ -34,6 +35,11 @@ class SPM02Meter : public PollingComponent, public modbus::ModbusClientDevice {
   void set_power_factor_sensor(uint8_t phase, sensor::Sensor *power_factor_sensor) {
     this->phases_[phase].setup = true;
     this->phases_[phase].power_factor_sensor_ = power_factor_sensor;
+  }
+
+  void set_energy_sensor(uint8_t phase, sensor::Sensor *energy_sensor) {
+    this->phases_[phase].setup = true;
+    this->phases_[phase].energy_sensor_ = energy_sensor;
   }
 
   void set_average_voltage_sensor(sensor::Sensor *average_voltage_sensor) { 
@@ -70,6 +76,9 @@ class SPM02Meter : public PollingComponent, public modbus::ModbusClientDevice {
   void dump_config() override;
 
  protected:
+  struct SPM02Phase;
+  void update_energy_(SPM02Phase &phase, float power);
+
   struct SPM02Phase {
     bool setup{false};
     sensor::Sensor *voltage_sensor_{nullptr};
@@ -78,6 +87,11 @@ class SPM02Meter : public PollingComponent, public modbus::ModbusClientDevice {
     sensor::Sensor *apparent_power_sensor_{nullptr};
     sensor::Sensor *reactive_power_sensor_{nullptr};
     sensor::Sensor *power_factor_sensor_{nullptr};
+    // Energy per phase, integrated from the active power (the meter only counts the total)
+    sensor::Sensor *energy_sensor_{nullptr};
+    double energy{0.0};      // kWh since boot
+    float last_power{NAN};   // kW
+    uint32_t last_update{0};
   } phases_[3];
 
   sensor::Sensor *average_voltage_sensor_{nullptr};

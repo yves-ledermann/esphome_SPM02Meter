@@ -1,5 +1,6 @@
 #include "spm02_meter.h"
 #include "spm02_meter_registers.h"
+#include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
 namespace esphome {
@@ -11,6 +12,18 @@ namespace helpers = modbus::helpers;
 
 // The meter reports power in kW, kvar and kVA
 static const float KILO = 1000.0f;
+
+void SPM02Meter::update_energy_(SPM02Phase &phase, float power) {
+  if (phase.energy_sensor_ == nullptr || std::isnan(power))
+    return;
+  const uint32_t now = millis();
+  // Trapezoidal rule; the first reading only sets the time base
+  if (!std::isnan(phase.last_power))
+    phase.energy += (phase.last_power + power) / 2.0 * (now - phase.last_update) / 3600000.0;
+  phase.last_power = power;
+  phase.last_update = now;
+  phase.energy_sensor_->publish_state(phase.energy);
+}
 
 void SPM02Meter::on_read_input_registers(uint16_t start_address, std::span<const uint16_t> registers,
                                          modbus::ResponseStatus status) {
@@ -43,6 +56,9 @@ void SPM02Meter::on_read_input_registers(uint16_t start_address, std::span<const
     publish(SPM02_PHASE_1_APPARENT_POWER + shift, phase.apparent_power_sensor_, KILO);
     publish(SPM02_PHASE_1_REACTIVE_POWER + shift, phase.reactive_power_sensor_, KILO);
     publish(SPM02_PHASE_1_POWER_FACTOR + shift, phase.power_factor_sensor_);
+    if (auto power = helpers::value_at<helpers::SensorValueType::FP32>(
+            registers, start_address, SPM02_REGISTER_START + SPM02_PHASE_1_ACTIVE_POWER + shift))
+      this->update_energy_(phase, *power);
   }
 
   publish(SPM02_AVERAGE_L_TO_N_VOLTS, this->average_voltage_sensor_);
@@ -65,7 +81,7 @@ void SPM02Meter::dump_config() {
   ESP_LOGCONFIG(TAG, "SPM02 Meter:");
   ESP_LOGCONFIG(TAG, "  Address: 0x%02X", this->address_);
   for (uint8_t i = 0; i < 3; i++) {
-    auto phase = this->phases_[i];
+    auto &phase = this->phases_[i];
     if (!phase.setup)
       continue;
     ESP_LOGCONFIG(TAG, "  Phase %c", i + 'A');
@@ -75,6 +91,7 @@ void SPM02Meter::dump_config() {
     LOG_SENSOR("    ", "Apparent Power", phase.apparent_power_sensor_);
     LOG_SENSOR("    ", "Reactive Power", phase.reactive_power_sensor_);
     LOG_SENSOR("    ", "Power Factor", phase.power_factor_sensor_);
+    LOG_SENSOR("    ", "Energy", phase.energy_sensor_);
   }
   LOG_SENSOR("  ", "Average Voltage", this->average_voltage_sensor_);
   LOG_SENSOR("  ", "Average Current", this->average_current_sensor_);

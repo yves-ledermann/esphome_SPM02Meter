@@ -1,18 +1,22 @@
+# Two meters on one RS485 bus. Every meter shows up as its own device in Home Assistant.
 esphome:
-  name: "powermeter"
-  friendly_name: "powermeter"
+  name: powermeter
+  friendly_name: powermeter
+  devices:
+    - id: pm101
+      name: "powermeter 101"
+      relation: via
+    - id: pm102
+      name: "powermeter 102"
+      relation: via
 
 esp32:
   board: esp32dev
   framework:
-    type: arduino
+    type: esp-idf
 
-# Enable logging
 logger:
-  logs:
-    modbus.component: DEBUG
 
-# Enable Home Assistant API
 api:
   encryption:
     key: !secret powermeter_api_key
@@ -21,469 +25,34 @@ ota:
   - platform: esphome
     password: !secret powermeter_ota_password
 
-captive_portal:
-
-# This component and the Ethernet component may not be used simultaneously, even if both are physically available.
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 
-  # Enable fallback hotspot (captive portal) in case wifi connection fails
-  ap:
-    ssid: "powermeter Fallback Hotspot"
-    password: !secret powermeter_ap_password
-
-# This component and the Wi-Fi component may not be used simultaneously, even if both are physically available.
-# ethernet:
-#   type: LAN8720
-#   mdc_pin: GPIO23
-#   mdio_pin: GPIO18
-#   clk_mode: GPIO17_OUT
-#   phy_addr: 0
-#   power_pin: GPIO12
-
 external_components:
-# use all components from a local folder
   - source:
-      type: local
-      path: custom_components
+      type: git
+      url: https://git.ltechnet.ch/Yves/esphome_SPM02Meter
+      ref: main
+    components: [ SPM02_Meter ]
+    refresh: 1d
 
 uart:
   tx_pin: GPIO4
   rx_pin: GPIO5
   baud_rate: 38400
-  #debug:
+
+modbus:
+  send_wait_time: 500ms
+  turnaround_time: 100ms
 
 sensor:
-
-# 101 - 
-  - platform: SPM02_meter
+  - platform: SPM02_Meter
     address: 101
-    
-    average_voltage:
-      name: "101 Average Voltage L to N"
-    average_current:
-      name: "101 Average Current"
-    unbalance_current:
-      name: "101 Unbalance Current"
-    total_current:
-      name: "101 Total Current"
-    total_power:
-      name: "101 Total Power"
-    total_reactive_power:
-      name: "101 Total Reactive Power"   
-    total_apparent_power:
-      name: "101 Total Apparent Power"
-    total_power_factor:
-      name: "101 Total Powerfactor"
-    frequency:
-      name: "101 Frequency"
+    device_id: pm101
+    all_sensors: true
 
-    import_active_energy:
-      name: "101 Import Active Energy"
-    export_active_energy:
-      name: "101 Export Active Energy"
-    total_active_energy:
-      name: "101 Total Active Energy"
-
-    phase_a:
-      voltage:
-        name: "101-A Voltage"
-      current:
-        name: "101-A Current"
-      active_power:
-        name: "101-A Power"
-      reactive_power:
-        name: "101-A Reactive Power"
-      apparent_power:
-        name: "101-A Apparent Power"
-      power_factor:
-        name: "101-A Power Factor"
-
-    phase_b:
-      voltage:
-        name: "101-B Voltage"
-      current:
-        name: "101-B Current"
-      active_power:
-        name: "101-B Power"
-      reactive_power:
-        name: "101-B Reactive Power"
-      apparent_power:
-        name: "101-B Apparent Power"
-      power_factor:
-        name: "101-B Power Factor"
-
-    phase_c:
-      voltage:
-        name: "101-C Voltage"
-      current:
-        name: "101-C Current"
-      active_power:
-        name: "101-C Power"
-      reactive_power:
-        name: "101-C Reactive Power"
-      apparent_power:
-        name: "101-C Apparent Power"
-      power_factor:
-        name: "101-C Power Factor"
-
-# 102 
-  - platform: SPM02_meter
-    address: 102    
-    average_voltage:
-      name: "102 Average Voltage L to N"
-    average_current:
-      name: "102 Average Current"
-    unbalance_current:
-      name: "102 Unbalance Current"
-    total_current:
-      name: "102 Total Current"
-    total_power:
-      name: "102 Total Power"
-    total_reactive_power:
-      name: "102 Total Reactive Power"   
-    total_apparent_power:
-      name: "102 Total Apparent Power"
-    total_power_factor:
-      name: "102 Total Powerfactor"
-    frequency:
-      name: "102 Frequency"
-
-    import_active_energy:
-      name: "102 Import Active Energy"
-    export_active_energy:
-      name: "102 Export Active Energy"
-    total_active_energy:
-      name: "102 Total Active Energy"
-
-    phase_a:
-      voltage:
-        name: "102-A Voltage"
-      current:
-        name: "102-A Current"
-      active_power:
-        name: "102-A Power"
-      reactive_power:
-        name: "102-A Reactive Power"
-      apparent_power:
-        name: "102-A Apparent Power"
-      power_factor:
-        name: "102-A Power Factor"
-
-    phase_b:
-      voltage:
-        name: "102-B Voltage"
-      current:
-        name: "102-B Current"
-      active_power:
-        name: "102-B Power"
-      reactive_power:
-        name: "102-B Reactive Power"
-      apparent_power:
-        name: "102-B Apparent Power"
-      power_factor:
-        name: "102-B Power Factor"
-
-    phase_c:
-      voltage:
-        name: "102-C Voltage"
-      current:
-        name: "102-C Current"
-      active_power:
-        name: "102-C Power"
-      reactive_power:
-        name: "102-C Reactive Power"
-      apparent_power:
-        name: "102-C Apparent Power"
-      power_factor:
-        name: "102-C Power Factor"
-
-# Rack aussen 
-  - platform: SPM02_meter
-    address: 103
-
-    average_voltage:
-      name: "103 Average Voltage L to N"
-    average_current:
-      name: "103 Average Current"
-    unbalance_current:
-      name: "103 Unbalance Current"
-    total_current:
-      name: "103 Total Current"
-    total_power:
-      name: "103 Total Power"
-    total_reactive_power:
-      name: "103 Total Reactive Power"   
-    total_apparent_power:
-      name: "103 Total Apparent Power"
-    total_power_factor:
-      name: "103 Total Powerfactor"
-    frequency:
-      name: "103 Frequency"
-
-    import_active_energy:
-      name: "103 Import Active Energy"
-    export_active_energy:
-      name: "103 Export Active Energy"
-    total_active_energy:
-      name: "103 Total Active Energy"
-
-    phase_a:
-      voltage:
-        name: "103-A Voltage"
-      current:
-        name: "103-A Current"
-      active_power:
-        name: "103-A Power"
-      reactive_power:
-        name: "103-A Reactive Power"
-      apparent_power:
-        name: "103-A Apparent Power"
-      power_factor:
-        name: "103-A Power Factor"
-
-    phase_b:
-      voltage:
-        name: "103-B Voltage"
-      current:
-        name: "103-B Current"
-      active_power:
-        name: "103-B Power"
-      reactive_power:
-        name: "103-B Reactive Power"
-      apparent_power:
-        name: "103-B Apparent Power"
-      power_factor:
-        name: "103-B Power Factor"
-
-    phase_c:
-      voltage:
-        name: "103-C Voltage"
-      current:
-        name: "103-C Current"
-      active_power:
-        name: "103-C Power"
-      reactive_power:
-        name: "103-C Reactive Power"
-      apparent_power:
-        name: "103-C Apparent Power"
-      power_factor:
-        name: "103-C Power Factor"
-
-# 124 - PV
-  - platform: SPM02_meter
-    address: 124
-
-    average_voltage:
-      name: "124 Average Voltage L to N"
-    average_current:
-      name: "124 Average Current"
-    unbalance_current:
-      name: "124 Unbalance Current"
-    total_current:
-      name: "124 Total Current"
-    total_power:
-      name: "124 Total Power"
-    total_reactive_power:
-      name: "124 Total Reactive Power"   
-    total_apparent_power:
-      name: "124 Total Apparent Power"
-    total_power_factor:
-      name: "124 Total Powerfactor"
-    frequency:
-      name: "124 Frequency"
-
-    import_active_energy:
-      name: "124 Import Active Energy"
-    export_active_energy:
-      name: "124 Export Active Energy"
-    total_active_energy:
-      name: "124 Total Active Energy"
-
-    phase_a:
-      voltage:
-        name: "124-A Voltage"
-      current:
-        name: "124-A Current"
-      active_power:
-        name: "124-A Power"
-      reactive_power:
-        name: "124-A Reactive Power"
-      apparent_power:
-        name: "124-A Apparent Power"
-      power_factor:
-        name: "124-A Power Factor"
-
-    phase_b:
-      voltage:
-        name: "124-B Voltage"
-      current:
-        name: "124-B Current"
-      active_power:
-        name: "124-B Power"
-      reactive_power:
-        name: "124-B Reactive Power"
-      apparent_power:
-        name: "124-B Apparent Power"
-      power_factor:
-        name: "124-B Power Factor"
-
-    phase_c:
-      voltage:
-        name: "124-C Voltage"
-      current:
-        name: "124-C Current"
-      active_power:
-        name: "124-C Power"
-      reactive_power:
-        name: "124-C Reactive Power"
-      apparent_power:
-        name: "124-C Apparent Power"
-      power_factor:
-        name: "124-C Power Factor"
-
-# 125 - WP
-  - platform: SPM02_meter
-    address: 126
-
-    average_voltage:
-      name: "125 Average Voltage L to N"
-    average_current:
-      name: "125 Average Current"
-    unbalance_current:
-      name: "125 Unbalance Current"
-    total_current:
-      name: "125 Total Current"
-    total_power:
-      name: "125 Total Power"
-    total_reactive_power:
-      name: "125 Total Reactive Power"   
-    total_apparent_power:
-      name: "125 Total Apparent Power"
-    total_power_factor:
-      name: "125 Total Powerfactor"
-    frequency:
-      name: "125 Frequency"
-
-    import_active_energy:
-      name: "125 Import Active Energy"
-    export_active_energy:
-      name: "125 Export Active Energy"
-    total_active_energy:
-      name: "125 Total Active Energy"
-
-    phase_a:
-      voltage:
-        name: "125-A Voltage"
-      current:
-        name: "125-A Current"
-      active_power:
-        name: "125-A Power"
-      reactive_power:
-        name: "125-A Reactive Power"
-      apparent_power:
-        name: "125-A Apparent Power"
-      power_factor:
-        name: "125-A Power Factor"
-
-    phase_b:
-      voltage:
-        name: "125-B Voltage"
-      current:
-        name: "125-B Current"
-      active_power:
-        name: "125-B Power"
-      reactive_power:
-        name: "125-B Reactive Power"
-      apparent_power:
-        name: "125-B Apparent Power"
-      power_factor:
-        name: "125-B Power Factor"
-
-    phase_c:
-      voltage:
-        name: "125-C Voltage"
-      current:
-        name: "125-C Current"
-      active_power:
-        name: "125-C Power"
-      reactive_power:
-        name: "125-C Reactive Power"
-      apparent_power:
-        name: "125-C Apparent Power"
-      power_factor:
-        name: "125-C Power Factor"
-
-
-# 131 - 
-  - platform: SPM02_meter
-    address: 131
-
-    average_voltage:
-      name: "131 Average Voltage L to N"
-    average_current:
-      name: "131 Average Current"
-    unbalance_current:
-      name: "131 Unbalance Current"
-    total_current:
-      name: "131 Total Current"
-    total_power:
-      name: "131 Total Power"
-    total_reactive_power:
-      name: "131 Total Reactive Power"   
-    total_apparent_power:
-      name: "131 Total Apparent Power"
-    total_power_factor:
-      name: "131 Total Powerfactor"
-    frequency:
-      name: "131 Frequency"
-
-    import_active_energy:
-      name: "131 Import Active Energy"
-    export_active_energy:
-      name: "131 Export Active Energy"
-    total_active_energy:
-      name: "131 Total Active Energy"
-
-    phase_a:
-      voltage:
-        name: "131-A Voltage"
-      current:
-        name: "131-A Current"
-      active_power:
-        name: "131-A Power"
-      reactive_power:
-        name: "131-A Reactive Power"
-      apparent_power:
-        name: "131-A Apparent Power"
-      power_factor:
-        name: "131-A Power Factor"
-
-    phase_b:
-      voltage:
-        name: "131-B Voltage"
-      current:
-        name: "131-B Current"
-      active_power:
-        name: "131-B Power"
-      reactive_power:
-        name: "131-B Reactive Power"
-      apparent_power:
-        name: "131-B Apparent Power"
-      power_factor:
-        name: "131-B Power Factor"
-
-    phase_c:
-      voltage:
-        name: "131-C Voltage"
-      current:
-        name: "131-C Current"
-      active_power:
-        name: "131-C Power"
-      reactive_power:
-        name: "131-C Reactive Power"
-      apparent_power:
-        name: "131-C Apparent Power"
-      power_factor:
-        name: "131-C Power Factor"
+  - platform: SPM02_Meter
+    address: 102
+    device_id: pm102
+    all_sensors: true
